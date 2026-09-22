@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 TARGET_PATH="."
 PYTHON_VERSION="3.14"
 ALPINE_VERSION="3.23"
@@ -62,8 +64,15 @@ fi
 dockerfile="$TARGET_PATH/Dockerfile"
 compose_file="$TARGET_PATH/docker-compose.yml"
 env_file="$TARGET_PATH/.env"
+run_docker_src="$SCRIPT_DIR/run-docker.sh"
+run_docker_dest="$TARGET_PATH/run-docker.sh"
 
-for f in "$dockerfile" "$compose_file" "$env_file"; do
+if [ ! -f "$run_docker_src" ]; then
+  echo "error: run-docker.sh not found next to $(basename "$0") at $run_docker_src" >&2
+  exit 1
+fi
+
+for f in "$dockerfile" "$compose_file" "$env_file" "$run_docker_dest"; do
   if [ -e "$f" ] && [ -z "$FORCE" ]; then
     read -r -p "'$f' already exists. Overwrite? [y/N] " reply
     case "$reply" in
@@ -133,9 +142,13 @@ ANSIBLE_DIR=$ANSIBLE_DIR
 SSH_DIR=$SSH_DIR
 EOF
 
+echo "==> Copying $run_docker_dest"
+cp "$run_docker_src" "$run_docker_dest"
+chmod +x "$run_docker_dest"
+
 echo "==> Building image (${COMPOSE_CMD[*]} build)"
 (cd "$TARGET_PATH" && "${COMPOSE_CMD[@]}" build)
 
 echo ""
-echo "done. Start with: ${COMPOSE_CMD[*]} up -d (from $TARGET_PATH)"
-echo "then: ${COMPOSE_CMD[*]} exec ansible sh -c 'ansible --version && ansible-lint --version'"
+echo "done. Run ansible via: $run_docker_dest <playbook|lint|galaxy> [args...]"
+echo "  e.g.: $run_docker_dest -t $TARGET_PATH lint site.yml"
