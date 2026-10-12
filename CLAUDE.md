@@ -72,7 +72,7 @@ It verifies `topics/<name>` exists, then either symlinks or copies its `rules/` 
 
 ## Plugin management
 
-When you add, update, or modify a tmux plugin, always update `@shared/skills/install-tmux/` to include the plugin installation in the automated setup. This ensures new machines can bootstrap the complete environment with a single skill run.
+When you add, update, or modify a tmux plugin, always update `scripts/install-tmux.sh` to include the plugin installation in the automated setup. This ensures new machines can bootstrap the complete environment with a single script run.
 
 ## Tmux documentation
 
