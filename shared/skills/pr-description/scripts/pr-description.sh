@@ -41,8 +41,14 @@ echo "## Files changed"
 git diff --stat "$MERGE_BASE..HEAD"
 echo
 echo "## Diff"
-git diff "$MERGE_BASE..HEAD" | head -n "$MAX_DIFF_LINES"
-if [ "$(git diff "$MERGE_BASE..HEAD" | wc -l)" -gt "$MAX_DIFF_LINES" ]; then
+# Write the diff once to a temp file: piping `git diff | head` would make git die
+# from SIGPIPE on large diffs, and with pipefail that aborts the whole script.
+DIFF_FILE=$(mktemp)
+trap 'rm -f "$DIFF_FILE"' EXIT
+# Lockfiles are excluded: they can eat the whole line budget. They still show in the stat above.
+git diff "$MERGE_BASE..HEAD" -- . ':!*.lock' ':!package-lock.json' ':!pnpm-lock.yaml' ':!yarn.lock' ':!poetry.lock' ':!go.sum' ':!Cargo.lock' > "$DIFF_FILE"
+sed -n "1,${MAX_DIFF_LINES}p" "$DIFF_FILE"
+if [ "$(wc -l < "$DIFF_FILE")" -gt "$MAX_DIFF_LINES" ]; then
     echo
     echo "[diff truncated at $MAX_DIFF_LINES lines — rely on the commits and file stats above]"
 fi

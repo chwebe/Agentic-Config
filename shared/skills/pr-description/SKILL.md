@@ -1,6 +1,6 @@
 ---
 name: pr-description
-description: Write the title and body of a Pull Request from the git history between the current branch and main. Use when the user asks for a PR description, PR text, or PR summary. Only produces text; never creates the PR.
+description: Write the title and body of a Pull Request from the git history between the current branch and main. Use whenever the user asks for a PR description, PR text, PR summary or PR title, or wants to summarize or write up their branch/commits/changes for review, even if they do not say "PR". Only produces text; never creates the PR (use create-pr for that).
 ---
 
 # /pr-description
