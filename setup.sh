@@ -66,7 +66,10 @@ done
 for subdir in "$REPO_DIR/rules"/*/; do
   [ -d "$subdir" ] || continue
   for f in "${subdir%/}"/*.md; do
-    [ -f "$f" ] && link "$f" "$CLAUDE_DIR/rules/$(basename "$f")"
+    [ -f "$f" ] || continue
+    base="$(basename "$f")"
+    [ "$base" = "README.md" ] && continue
+    link "$f" "$CLAUDE_DIR/rules/$base"
   done
 done
 cleanup_stale "$CLAUDE_DIR/rules" "$REPO_DIR/rules"
