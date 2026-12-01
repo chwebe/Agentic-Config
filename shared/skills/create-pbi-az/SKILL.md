@@ -19,26 +19,9 @@ Helper: `bash ~/.claude/skills/create-pbi-az/scripts/create-pbi-az.sh` (modes `c
 
 ## Configuration
 
-Layers, lowest to highest priority: shipped `defaults.json`, `~/.config/create-pbi-az/profiles.json` (override with `$CREATE_PBI_CONFIG`), `<git root>/.create-pbi-az.json`, then CLI flags. Profile `fields` are merged by `ref` on top of the shipped baseline (Title, Description, Acceptance Criteria, Priority, Value Area).
+Profiles (target, area, iteration, extra fields) are layered, lowest to highest priority: shipped `defaults.json`, `~/.config/create-pbi-az/profiles.json`, `<git root>/.create-pbi-az.json`, then CLI flags. Full schema, iteration modes, field keys, exit codes and troubleshooting: `~/.claude/skills/create-pbi-az/references/usage.md` (read it when a profile is missing or incomplete, or when the script returns an error).
 
-```json
-{
-  "default_profile": "default",
-  "profiles": {
-    "default": {
-      "org_url": "https://dev.azure.com/<org>", "project": "<project>", "team": "<team>",
-      "type": "Product Backlog Item", "area_path": "<project>\\<team>",
-      "iteration": {"mode": "fixed|current|backlog", "path": "<project>\\<release>"},
-      "fields": [{"label": "Nature", "ref": "Custom.Nature", "required": true,
-                  "default": "...", "allowed_values": ["..."]}]
-    }
-  }
-}
-```
-
-Iteration modes: `fixed` (use `path`), `current` (team's current sprint; `path` is the parent for `--sprint`), `backlog` (project root, unscheduled).
-
-If the profile is missing or incomplete (exit 5), do not guess: ask the user for org, project, team, area path and iteration, offer to save them as a profile in the user config, and for the custom fields suggest `create-pbi-az.sh discover <org> <project>` (read-only `az` call, run only after the user agrees). Picklist values are not exposed by the API: ask the user for them, then verify them against what existing PBIs actually store (read-only, after the user agrees): `az boards query --wiql "SELECT [System.Id],[<ref>] FROM WorkItems WHERE [System.WorkItemType]='<type>' AND [<ref>] <> ''"` and group by value. Stored values can differ from what users say (e.g. a number prefix: `4. Maintenance`, not `Maintenance`); `allowed_values` must hold the exact stored strings, otherwise creation fails with "not in the list of supported values".
+If the profile is missing or incomplete (exit 5), do not guess: ask the user for org, project, team, area path and iteration, and offer to save them as a profile in the user config. For custom fields, suggest `create-pbi-az.sh discover <org> <project>` (read-only `az` call, only after the user agrees). The API does not expose picklist values: ask the user for them, then verify them against the strings existing PBIs store (read-only WIQL query, only after the user agrees, see "Picklist values" in `usage.md`). Stored values can differ from what users say (`4. Maintenance`, not `Maintenance`), and `allowed_values` must hold the exact stored strings.
 
 ## The core rule
 
@@ -83,7 +66,7 @@ If the profile is missing or incomplete (exit 5), do not guess: ask the user for
     "parent": 1234}
    ```
    `parent` and optional fields are omitted when unset. Profile defaults (Priority, Value Area...) are applied by the script.
-7. `create-pbi-az.sh create <profile> <payload.json>`. Show stderr on failure and stop, never fix silently: 15 required field missing (ask the user), 16 value not in `allowed_values` (show the allowed list and ask). If `az` itself rejects a value the profile accepted ("not in the list of supported values"), the profile's `allowed_values` are out of sync with the server: read the real values as described in Configuration, fix the user profile, and retry only with a value the user already approved.
+7. `create-pbi-az.sh create <profile> <payload.json>`. Show stderr on failure and stop, never fix silently: 15 required field missing (ask the user), 16 value not in `allowed_values` (show the allowed list and ask). If `az` itself rejects a value the profile accepted ("not in the list of supported values"), the profile's `allowed_values` are out of sync with the server: read the real values (see "Picklist values" in `usage.md`), fix the user profile, and retry only with a value the user already approved.
 8. Report `id=` and the full `url=` in plain text, in every mode including `--trust`. If the script warned that the parent link failed, say so.
 
 ## Rules
