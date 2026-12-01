@@ -1,0 +1,21 @@
+{
+  "default_profile": "default",
+  "baseline_fields": [
+    {"label": "Title", "ref": "System.Title", "required": true, "format": "text"},
+    {"label": "Description", "ref": "System.Description", "required": true, "format": "html"},
+    {"label": "Acceptance Criteria", "ref": "Microsoft.VSTS.Common.AcceptanceCriteria", "required": true, "format": "html"},
+    {"label": "Priority", "ref": "Microsoft.VSTS.Common.Priority", "required": false, "default": "2", "format": "text"},
+    {"label": "Value Area", "ref": "Microsoft.VSTS.Common.ValueArea", "required": false, "default": "Business", "format": "text"}
+  ],
+  "profiles": {
+    "default": {
+      "org_url": "",
+      "project": "",
+      "team": "",
+      "type": "Product Backlog Item",
+      "area_path": "",
+      "iteration": {"mode": "backlog", "path": ""},
+      "fields": []
+    }
+  }
+}
